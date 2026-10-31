@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --color-brand-blue: #325FEB;
   --color-brand-dark: #03005B;
   --color-brand-orange: #FF3E1B;
