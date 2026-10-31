@@ -18,3 +18,4 @@ export function formatNumber(value: number, locale: string = "ar-EG"): string {
   }
   return value.toLocaleString("en-US");
 }
+

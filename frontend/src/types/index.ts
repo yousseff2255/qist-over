@@ -58,3 +58,4 @@ export interface Inquiry {
 }
 
 export type SupportedLanguage = "ar" | "en";
+

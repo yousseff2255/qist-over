@@ -1,15 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { MOCK_CARS } from "@/mocks/cars";
+import { CarCard } from "@/features/cars/components/CarCard";
 import {
   Car,
   ShieldCheck,
   CreditCard,
   ArrowRight,
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Minus,
+  Star,
   CheckCircle2,
+  FileCheck2,
+  Search,
+  HandCoins,
+  Building2,
   Sparkles,
 } from "lucide-react";
 
@@ -17,195 +28,601 @@ export default function HomePage() {
   const { lang, t, dir } = useLanguage();
   const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
-  return (
-    <div className="flex flex-col">
-      {/* Hero Foundation Section */}
-      <section className="relative overflow-hidden bg-brand-dark py-20 text-white lg:py-28">
-        {/* Subtle background glow */}
-        <div className="pointer-events-none absolute -top-40 right-10 h-96 w-96 rounded-full bg-brand-blue/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-10 h-72 w-72 rounded-full bg-brand-orange/15 blur-2xl" />
+  // Fleet carousel index state
+  const [fleetIndex, setFleetIndex] = useState(0);
+  const featuredCars = MOCK_CARS;
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            {/* Foundation Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-brand-orange" />
-              <span>
+  // Testimonial index state
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+
+  const testimonials = [
+    {
+      quote: {
+        ar: "عملية التنازل والاتفاق على الأوفر كانت في غاية السلاسة، وتمت إجراءات البنك بكل أمان ووضوح! استرجعت ما دفعته في سيارتي السابقة بدون أي خسارة.",
+        en: "The equity settlement and loan transfer was remarkably smooth, with full bank transparency! I recovered my paid equity without any unnecessary loss.",
+      },
+      name: {
+        ar: "م. كريم عبد العزيز",
+        en: "Eng. Karim Abdelaziz",
+      },
+      role: {
+        ar: "بائع تويوتا كورولا 2023",
+        en: "Seller of Toyota Corolla 2023",
+      },
+      rating: 5,
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+    },
+    {
+      quote: {
+        ar: "وفرت مبالغ طائلة مقارنة بشراء سيارة زيرو جديدة بفائدة بنكية مرتفعة. أكملت أقساط سيارة كيا سبورتاج بحالة الوكالة وبأقساط قديمة وميسرة جداً.",
+        en: "Saved a massive amount compared to buying brand new at current interest rates. Took over low legacy installments for an almost-new Kia Sportage.",
+      },
+      name: {
+        ar: "أحمد منصور",
+        en: "Ahmed Mansour",
+      },
+      role: {
+        ar: "مشتري كيا سبورتاج 2024",
+        en: "Buyer of Kia Sportage 2024",
+      },
+      rating: 5,
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+    },
+  ];
+
+  // FAQ Accordion state
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const faqs = [
+    {
+      q: {
+        ar: "ما هو 'الأوفر' (Seller Compensation) وكيف يتم تحديده؟",
+        en: "What is 'Seller Equity' and how is it calculated?",
+      },
+      a: {
+        ar: "الأوفر هو المبلغ الذي يطلبه مالك السيارة الحالي تعويضاً عن الدفعة المقدمة والأقساط الشهرية التي سددها بالفعل لجهة التمويل حتى تاريخ البيع، مع مراعاة استهلاك السيارة والقيمة السوقية العادلة.",
+        en: "Seller equity is the compensation amount requested by the current vehicle owner to recover part of their down payment and monthly installments already paid, factoring in vehicle depreciation and fair market value.",
+      },
+    },
+    {
+      q: {
+        ar: "هل يتم التنازل ونقل الأقساط بشكل قانوني ورسمي؟",
+        en: "Is the loan transfer conducted legally with the financing company?",
+      },
+      a: {
+        ar: "نعم، تماماً وبشكل إلزامي. لا تتم أي صفقة إلا من خلال التوجه المباشر للبنك أو شركة التمويل المالكة للسيارة، واستيفاء المشتري للشروط الائتمانية وتوقيع عقد تحويل المديونية الرسمي.",
+        en: "Yes, absolutely and mandatory. All transfers must be processed directly through the financing entity or bank, where the buyer fulfills credit prerequisites and signs official debt transfer agreements.",
+      },
+    },
+    {
+      q: {
+        ar: "ما هي المستندات المطلوبة من المشتري لنقل التمويل؟",
+        en: "What documents does the prospective buyer need?",
+      },
+      a: {
+        ar: "تطلب جهات التمويل عادةً: بطاقة رقم قومي سارية، إثبات دخل أو مفردات مرتب معتمدة / كشف حساب بنكي لآخر 6 أشهر، إيصال مرافق حديث، ورخصة قيادة سارية.",
+        en: "Financing companies typically request: valid National ID, verified proof of income / 6-month bank statement, recent utility bill, and a valid driver's license.",
+      },
+    },
+    {
+      q: {
+        ar: "ما هي السيارات التي يمكن عرضها على المنصة؟",
+        en: "Which vehicles can be listed on the platform?",
+      },
+      a: {
+        ar: "أي سيارة ملاكي تخضع حالياً لعقد تمويل بنكي أو تأجير تمويلي أو تقسيط مباشر مع شركات التمويل المعتمدة في مصر، بشرط انتظام سداد الأقساط السابقة ووجود رخصة سارية.",
+        en: "Any passenger vehicle currently under an active bank loan, leasing contract, or authorized installment program in Egypt, provided prior payments are up to date and registration is valid.",
+      },
+    },
+    {
+      q: {
+        ar: "ماذا يحدث إذا رفضت جهة التمويل نقل العقد للمشتري؟",
+        en: "What happens if the financing entity rejects the buyer's credit?",
+      },
+      a: {
+        ar: "في حال عدم استيفاء المشتري للملاءة المالية للبنك، يُلغى الاتفاق المبدئي دون أي التزام على الطرفين، ويبقى الإعلان متاحاً لباحثين آخرين يستوفون المعايير المطلوبة.",
+        en: "If the buyer does not meet the bank's credit standards, the initial deal is voided with zero liability on either party, and the listing remains active for other qualified buyers.",
+      },
+    },
+    {
+      q: {
+        ar: "من يتحمل رسوم الفحص ومصاريف نقل التنازل؟",
+        en: "Who pays for vehicle inspection and transfer fees?",
+      },
+      a: {
+        ar: "عادةً يتحمل المشتري رسوم الفحص الفني للسيارة ومصاريف المعاملة الإدارية التي تقررها جهة التمويل، ما لم يتفق الطرفان على خلاف ذلك صراحةً.",
+        en: "Typically, the buyer covers the mechanical inspection and administrative loan processing fees charged by the lender, unless both parties mutually agree otherwise.",
+      },
+    },
+  ];
+
+  const handleNextFleet = () => {
+    setFleetIndex((prev) => (prev + 1) % featuredCars.length);
+  };
+
+  const handlePrevFleet = () => {
+    setFleetIndex((prev) => (prev - 1 + featuredCars.length) % featuredCars.length);
+  };
+
+  return (
+    <div className="flex flex-col bg-white">
+      {/* =========================================================================
+          1. HERO SECTION (Template: Dark aesthetic with bold title & accent CTA)
+         ========================================================================= */}
+      <section className="relative overflow-hidden bg-[#2D2D32] py-24 text-white lg:py-36">
+        {/* Subtle background glow & texture */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-brand-blue/10 blur-[120px]" />
+
+        <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+          {/* Main Headline */}
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl leading-[1.15]">
+            {t("قُد طريقك — استلم سيارتك بالأقساط بكل سهولة!", "Drive your way - Take over with ease!")}
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mx-auto mt-6 max-w-2xl text-base text-gray-300 sm:text-lg leading-relaxed">
+            {t(
+              "سوق السيارات الممولة الأول في مصر. تواصل مع البائع، اتفق على الأوفر، وأكمل باقي الأقساط بموافقة جهة التمويل الرسمية.",
+              "The premier financed car marketplace. Connect with sellers, settle equity, and continue remaining installments under authorized lender approval."
+            )}
+          </p>
+
+          {/* Template Accent CTA Button (Rounded Red/Orange #FF3E1B) */}
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/cars"
+              className="inline-flex items-center justify-center rounded-xl bg-brand-orange px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-orange/30 transition-all duration-200 hover:bg-[#E5300E] hover:scale-105 active:scale-95"
+            >
+              <span>{t("تصفح أحدث السيارات", "Explore our fleet")}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          2. EXPLORE OUR FLEET (Template: Fleet Section with Cards & Carousel Arrows)
+         ========================================================================= */}
+      <section className="py-20 lg:py-28 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Section Header with Carousel Controls */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-brand-border">
+            <div>
+              <h2 className="text-3xl font-extrabold text-brand-dark sm:text-4xl lg:text-5xl tracking-tight">
+                {t("تصفح أسطول السيارات", "Explore our fleet")}
+              </h2>
+              <p className="mt-3 max-w-md text-sm text-brand-dark/70 leading-relaxed">
                 {t(
-                  "المرحلة الأولى: الأساس وتطبيق الهوية البصرية بنجاح",
-                  "Milestone 1: Foundation & Brand Identity Ready"
+                  "سيارات حديثة معتمدة، يمكنك استلامها فوراً ومتابعة أقساطها الشهرية بتكلفة أوفر منافسة.",
+                  "Certified modern vehicles ready for immediate equity transfer and manageable monthly payments."
                 )}
-              </span>
+              </p>
             </div>
 
-            {/* Main Headline */}
-            <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-white">
-              {t("بيع وشراء السيارات الممولة", "Trade Financed Cars")}{" "}
-              <span className="text-brand-orange">
-                {t("بكل وضوح وأمان", "With Transparency")}
-              </span>
-            </h1>
-
-            {/* Subheading */}
-            <p className="mt-5 text-base text-white/80 sm:text-lg leading-relaxed">
-              {t(
-                "استرجع المبالغ التي سددتها (الأوفر) من المشتري، أو اشترِ سيارة حديثة بأقساط ميسرة ومتابعة رسمية مع جهات التمويل المعتمدة.",
-                "Recover your paid equity from a new buyer or purchase a newer car by taking over remaining installments, seamlessly under verified financing rules."
-              )}
-            </p>
-
-            {/* Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href="/cars"
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-blue/30 transition-all hover:bg-blue-600 hover:shadow-xl"
+            {/* Carousel Arrow Controls */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handlePrevFleet}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-dark transition-all hover:bg-brand-light hover:border-brand-dark/30 active:scale-95"
+                aria-label="Previous cars"
               >
-                <span>{t("تصفح سوق السيارات", "Browse Marketplace")}</span>
-                <ArrowIcon className="h-4 w-4" />
-              </Link>
-
-              <Link
-                href="/sell"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/10"
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={handleNextFleet}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-dark transition-all hover:bg-brand-light hover:border-brand-dark/30 active:scale-95"
+                aria-label="Next cars"
               >
-                <span>{t("اعرض سيارتك للبيع", "List Your Car")}</span>
-              </Link>
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Car Fleet Cards Grid */}
+          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredCars.slice(0, 3).map((car) => (
+              <CarCard key={car.id} car={car} />
+            ))}
+          </div>
+
+          {/* Template Feature Promotional Cards (Two wide dark rounded cards) */}
+          <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {/* Promo Card 1: For Sellers */}
+            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4A4A52] to-[#2D2D32] p-8 text-white transition-all duration-300 hover:shadow-xl sm:p-10">
+              <div className="inline-flex rounded-full bg-white/20 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                {t("لأصحاب السيارات", "For Sellers")}
+              </div>
+              <h3 className="mt-6 text-2xl font-bold sm:text-3xl leading-snug">
+                {t("استرجع الأوفر المدفوع دون خسارة مالية", "Recover your paid equity with zero hassle")}
+              </h3>
+              <p className="mt-3 text-sm text-gray-300 max-w-sm leading-relaxed">
+                {t(
+                  "لا تدع الأقساط تشكل عبئاً. اعرض سيارتك وعوّض ما دفعته من أقساط ومقدم قانونياً.",
+                  "Stop stressing over monthly installments. Transfer your active loan and recoup your paid funds."
+                )}
+              </p>
+              <div className="mt-8">
+                <Link
+                  href="/sell"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-brand-dark transition-all hover:bg-gray-100"
+                >
+                  <span>{t("اعرض سيارتك الآن", "List Your Car")}</span>
+                  <ArrowIcon className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Promo Card 2: For Buyers */}
+            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4A4A52] to-[#2D2D32] p-8 text-white transition-all duration-300 hover:shadow-xl sm:p-10">
+              <div className="inline-flex rounded-full bg-white/20 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                {t("للمشترين", "For Buyers")}
+              </div>
+              <h3 className="mt-6 text-2xl font-bold sm:text-3xl leading-snug">
+                {t("سيارات حديثة بأقساط سابقة ميسرة", "Long-term installments at legacy rates")}
+              </h3>
+              <p className="mt-3 text-sm text-gray-300 max-w-sm leading-relaxed">
+                {t(
+                  "استفد من عقود تمويلية قديمة بفوائد أقل وبدون الحاجة لدفع ثمن السيارة كاش بالكامل.",
+                  "Take advantage of existing lower-rate financing contracts without needing massive upfront capital."
+                )}
+              </p>
+              <div className="mt-8">
+                <Link
+                  href="/cars"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-orange px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#E5300E]"
+                >
+                  <span>{t("تصفح العروض المميزة", "Browse Verified Deals")}</span>
+                  <ArrowIcon className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Brand Identity & Design System Showcase (Milestone 1 Verification) */}
-      <section className="bg-brand-light py-16">
+      {/* =========================================================================
+          3. MORE THAN JUST A RENTAL (Template: Value proposition & 3 columns stats)
+         ========================================================================= */}
+      <section className="py-20 lg:py-28 bg-[#FBFBFC] border-y border-brand-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-brand-dark sm:text-3xl">
-              {t("نظام الهوية والتصميم المعتمد", "Verified Brand Design System")}
+          <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-16">
+            {/* Visual Accent Container (Left Box in Template) */}
+            <div className="w-full lg:w-1/3">
+              <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-3xl bg-[#E8E8EE] p-6 flex flex-col justify-between shadow-inner">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-dark/50">
+                    {t("معتمد وموثق", "Verified Platform")}
+                  </span>
+                  <ShieldCheck className="h-6 w-6 text-brand-blue" />
+                </div>
+                <div className="space-y-2">
+                  <span className="text-3xl font-extrabold text-brand-dark">100%</span>
+                  <p className="text-xs text-brand-dark/70 font-medium leading-relaxed">
+                    {t(
+                      "جميع المعاملات تتم بتوقيع رسمي في مقرات جهات التمويل والبنوك المعتمدة.",
+                      "All transfers executed officially at accredited bank and lender branches."
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Side Content with 3 Key Columns */}
+            <div className="w-full lg:w-2/3">
+              <h2 className="text-3xl font-extrabold text-brand-dark sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+                {t(
+                  "أكثر من مجرد سوق — تجربة تمويلية موثوقة وآمنة",
+                  "More than just a marketplace - A better experience"
+                )}
+              </h2>
+
+              <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
+                {/* Point 1 */}
+                <div>
+                  <span className="text-xs font-extrabold text-brand-orange uppercase tracking-wider">
+                    01
+                  </span>
+                  <h3 className="mt-3 text-lg font-bold text-brand-dark">
+                    {t("حماية قانونية رسمية", "Authorized Transfer")}
+                  </h3>
+                  <p className="mt-2 text-xs text-brand-dark/70 leading-relaxed">
+                    {t(
+                      "لا عقود عرفية ولا مخاطر مديونية. نقل كامل للالتزام التمويلي بموافقة البنك الصريحة.",
+                      "Official legal reassignment of debt with formal credit entity verification."
+                    )}
+                  </p>
+                </div>
+
+                {/* Point 2 */}
+                <div>
+                  <span className="text-xs font-extrabold text-brand-orange uppercase tracking-wider">
+                    02
+                  </span>
+                  <h3 className="mt-3 text-lg font-bold text-brand-dark">
+                    {t("وضوح مالي للأوفر", "Clear Equity Terms")}
+                  </h3>
+                  <p className="mt-2 text-xs text-brand-dark/70 leading-relaxed">
+                    {t(
+                      "حساب دقيق للمبلغ المطلوب للبائع وقيمة الأقساط المتبقية وعدد الشهور بدون أي تكاليف خفية.",
+                      "Accurate breakdown of seller compensation, monthly dues, and remaining periods."
+                    )}
+                  </p>
+                </div>
+
+                {/* Point 3 */}
+                <div>
+                  <span className="text-xs font-extrabold text-brand-orange uppercase tracking-wider">
+                    03
+                  </span>
+                  <h3 className="mt-3 text-lg font-bold text-brand-dark">
+                    {t("فحص ومطابقة حقيقية", "Verified Inspections")}
+                  </h3>
+                  <p className="mt-2 text-xs text-brand-dark/70 leading-relaxed">
+                    {t(
+                      "بيانات دقيقة للسيارة، سجل الصيانة، وحالة الرخصة لتضمن استلام سيارة جاهزة تماماً للطريق.",
+                      "Accurate vehicle specifications, service logs, and licensing status guaranteed."
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          4. HIT THE ROAD IN 3 SIMPLE STEPS (Template: 3 Step Cards with Red Icons)
+         ========================================================================= */}
+      <section id="how-it-works" className="py-20 lg:py-28 bg-white scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="text-3xl font-extrabold text-brand-dark sm:text-4xl lg:text-5xl tracking-tight">
+              {t("انطلق بسيارتك في 3 خطوات بسيطة", "Hit the road in 3 simple steps")}
             </h2>
-            <p className="mt-2 text-sm text-brand-dark/70">
+            <p className="mt-4 text-sm text-brand-dark/70 leading-relaxed">
               {t(
-                "تم استخراج درجات الألوان وقواعد التصميم بدقة من مستند الهوية الرسمية (Brand Deck)",
-                "Colors, shapes, and tokens accurately derived from the official Brand Identity Deck"
+                "طريقك الأسهل لنقل السيارة الممولة دون تعقيدات وبأعلى درجات الأمان.",
+                "The simplest pathway to trade financed vehicles with complete security."
               )}
             </p>
           </div>
 
-          {/* Color Tokens Grid */}
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-5">
-            <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-sm text-center">
-              <div className="h-16 w-full rounded-xl bg-brand-blue mb-3 shadow-inner" />
-              <div className="text-xs font-semibold text-brand-dark">Brand Blue</div>
-              <div className="text-[11px] text-brand-dark/60">#325FEB</div>
-            </div>
-
-            <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-sm text-center">
-              <div className="h-16 w-full rounded-xl bg-brand-dark mb-3 shadow-inner" />
-              <div className="text-xs font-semibold text-brand-dark">Dark Blue</div>
-              <div className="text-[11px] text-brand-dark/60">#03005B</div>
-            </div>
-
-            <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-sm text-center">
-              <div className="h-16 w-full rounded-xl bg-brand-orange mb-3 shadow-inner" />
-              <div className="text-xs font-semibold text-brand-dark">Orange / Red</div>
-              <div className="text-[11px] text-brand-dark/60">#FF3E1B</div>
-            </div>
-
-            <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-sm text-center">
-              <div className="h-16 w-full rounded-xl bg-brand-grey mb-3 shadow-inner border border-gray-300" />
-              <div className="text-xs font-semibold text-brand-dark">Grey</div>
-              <div className="text-[11px] text-brand-dark/60">#D8D7DF</div>
-            </div>
-
-            <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-sm text-center">
-              <div className="h-16 w-full rounded-xl bg-white mb-3 shadow-sm border border-brand-border" />
-              <div className="text-xs font-semibold text-brand-dark">Pure White</div>
-              <div className="text-[11px] text-brand-dark/60">#FFFFFF</div>
-            </div>
-          </div>
-
-          {/* Pillar Cards */}
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-blue/10 text-brand-blue">
-                <Car className="h-6 w-6" />
+          <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+            {/* Step 1 */}
+            <div className="relative rounded-3xl border border-brand-border bg-white p-8 shadow-xs transition-all duration-300 hover:shadow-lg">
+              {/* Circular Red/Orange Badge with Icon */}
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-orange text-white shadow-md shadow-brand-orange/20">
+                <Search className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 text-lg font-bold text-brand-dark">
-                {t("وضوح القسط والأوفر", "Clear Equity & Installments")}
+              <h3 className="mt-6 text-xl font-bold text-brand-dark">
+                {t("1. تصفح واختر سيارتك", "1. Search for your car")}
               </h3>
-              <p className="mt-2 text-sm text-brand-dark/70 leading-relaxed">
+              <p className="mt-3 text-xs text-brand-dark/70 leading-relaxed">
                 {t(
-                  "تحديد مبلغ التعويض للبائع وقيمة الأقساط المتبقية وعدد الشهور بكل وضوح دون غموض مالي.",
-                  "Clear breakdown of the seller compensation fee, monthly payment, and remaining duration."
+                  "استعرض الموديلات المتاحة، قارن قيمة الأوفر المطلوب والقسط الشهري وعدد الأقساط المتبقية.",
+                  "Browse available models, compare the required seller compensation and monthly payment schedule."
                 )}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-orange/10 text-brand-orange">
-                <CreditCard className="h-6 w-6" />
+            {/* Step 2 */}
+            <div className="relative rounded-3xl border border-brand-border bg-white p-8 shadow-xs transition-all duration-300 hover:shadow-lg">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-orange text-white shadow-md shadow-brand-orange/20">
+                <HandCoins className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 text-lg font-bold text-brand-dark">
-                {t("العملة المعتمدة: الجنيه المصري", "Currency: Egyptian Pound")}
+              <h3 className="mt-6 text-xl font-bold text-brand-dark">
+                {t("2. اتفق على الأوفر والمعاينة", "2. Settle equity & inspect")}
               </h3>
-              <p className="mt-2 text-sm text-brand-dark/70 leading-relaxed">
+              <p className="mt-3 text-xs text-brand-dark/70 leading-relaxed">
                 {t(
-                  "تم ضبط التسعير والحسابات التمويلية لتناسب السوق المصري (ج.م / EGP) مع فواصل الأرقام الدقيقة.",
-                  "Configured for Egyptian market pricing (EGP / ج.م) with localized formatting."
+                  "تواصل مع البائع مباشرة، قم بمعاينة السيارة وفحصها فنياً، واتفقا على قيمة التعويض النهائي.",
+                  "Connect with the seller, conduct mechanical inspection, and finalize the agreed equity sum."
                 )}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-status-success">
-                <ShieldCheck className="h-6 w-6" />
+            {/* Step 3 */}
+            <div className="relative rounded-3xl border border-brand-border bg-white p-8 shadow-xs transition-all duration-300 hover:shadow-lg">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-orange text-white shadow-md shadow-brand-orange/20">
+                <Building2 className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 text-lg font-bold text-brand-dark">
-                {t("موافقة جهة التمويل الرسمية", "Authorized Bank Approval")}
+              <h3 className="mt-6 text-xl font-bold text-brand-dark">
+                {t("3. موافقة البنك والتنازل", "3. Lender approval & transfer")}
               </h3>
-              <p className="mt-2 text-sm text-brand-dark/70 leading-relaxed">
+              <p className="mt-3 text-xs text-brand-dark/70 leading-relaxed">
                 {t(
-                  "تأكيد نظامي على أن انتقال الأقساط مشروط بموافقة شركة التمويل أو البنك لضمان قانونية المعاملة.",
-                  "Guaranteed emphasis that all financing transfers require lender approval."
+                  "تقديم الأوراق لجهة التمويل لاعتماد المشتري، سداد الأوفر للبائع، واستلام السيارة رسمياً.",
+                  "Submit paperwork to the finance company, pay the seller equity, and take over the vehicle."
                 )}
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Milestone 1 Status Checklist */}
-          <div className="mt-12 rounded-2xl border border-brand-blue/30 bg-blue-50/50 p-6">
-            <h4 className="text-base font-bold text-brand-dark flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-brand-blue" />
-              <span>
+      {/* =========================================================================
+          5. THE ROAD, REDEFINED (Template: Large Image Banner with Offset White Card)
+         ========================================================================= */}
+      <section className="py-12 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[32px] bg-[#E8E8EE] min-h-[460px] flex items-end justify-end p-6 sm:p-12">
+            {/* Background Image Representation */}
+            <img
+              src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80"
+              alt="Luxury Car on Road"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+
+            {/* Offset Floating White Card (Bottom Right/Left) */}
+            <div className="relative z-10 w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+              <h3 className="text-2xl font-extrabold text-brand-dark sm:text-3xl leading-snug">
+                {t("إعادة تعريف ملكية السيارات الممولة", "The road, redefined")}
+              </h3>
+              <p className="mt-3 text-xs text-brand-dark/70 leading-relaxed">
                 {t(
-                  "منجزات المرحلة الأولى (Milestone 1 Checklist)",
-                  "Milestone 1 Completed Checklist"
+                  "لا تبدأ تمويلاً جديداً بفوائد مرتفعة ومصاريف إدارية باهظة. استفد من عقود سارية ونظم دفع سهلة عبر قسط أوفر.",
+                  "Avoid starting new loans with high interest rates. Take over existing favorable terms seamlessly with Qest Awfar."
                 )}
-              </span>
-            </h4>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-brand-dark/80">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-status-success" />
-                <span>Next.js 16 (App Router) + TypeScript + Tailwind CSS v4</span>
+              </p>
+              <div className="mt-6">
+                <Link
+                  href="/sell"
+                  className="inline-flex items-center justify-center rounded-xl bg-brand-orange px-6 py-3 text-xs font-bold text-white transition-all hover:bg-[#E5300E]"
+                >
+                  <span>{t("اعرض سيارتك الآن", "List Your Car")}</span>
+                </Link>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-status-success" />
-                <span>خط الإسكندرية (Alexandria Font) مدعوم للعربية والإنجليزية</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          6. TESTIMONIAL SECTION (Template: Giant Quote Mark + Prominent Review)
+         ========================================================================= */}
+      <section className="py-20 lg:py-28 bg-white border-b border-brand-border">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          {/* Giant Quote Icon */}
+          <div className="text-6xl sm:text-7xl font-serif text-[#D8D7DF] select-none leading-none">
+            “
+          </div>
+
+          {/* Testimonial Quote */}
+          <blockquote className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-dark leading-snug tracking-tight">
+            {testimonials[testimonialIndex].quote[lang]}
+          </blockquote>
+
+          {/* Reviewer Details & Carousel Arrows */}
+          <div className="mt-10 flex items-center justify-between pt-6 border-t border-brand-border">
+            <div className="flex items-center gap-4">
+              <img
+                src={testimonials[testimonialIndex].avatar}
+                alt={testimonials[testimonialIndex].name[lang]}
+                className="h-12 w-12 rounded-full object-cover border border-brand-border shadow-xs"
+              />
+              <div>
+                <h4 className="text-sm font-bold text-brand-dark">
+                  {testimonials[testimonialIndex].name[lang]}
+                </h4>
+                <p className="text-xs text-brand-dark/60">
+                  {testimonials[testimonialIndex].role[lang]}
+                </p>
+                <div className="mt-1 flex items-center gap-0.5 text-amber-500">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-3 w-3 fill-amber-500" />
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-status-success" />
-                <span>هيكل المجلدات المعتمد مقسم بالميزات (Features)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-status-success" />
-                <span>مفتاح التبديل ثنائي اللغة (RTL ↔ LTR)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-status-success" />
-                <span>شعار المنصة المتطابق مع Brand Deck كـ SVG</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-status-success" />
-                <span>بيئة Docker كاملة (docker-compose.yml + Dockerfile.dev)</span>
+            </div>
+
+            {/* Testimonial Controls */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() =>
+                  setTestimonialIndex(
+                    (prev) => (prev - 1 + testimonials.length) % testimonials.length
+                  )
+                }
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-brand-dark hover:bg-brand-light transition"
+                aria-label="Previous review"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() =>
+                  setTestimonialIndex((prev) => (prev + 1) % testimonials.length)
+                }
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-brand-dark hover:bg-brand-light transition"
+                aria-label="Next review"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          7. FAQ ACCORDION (Template: Light Grey Card with Expandable Questions)
+         ========================================================================= */}
+      <section className="py-20 lg:py-28 bg-[#F5F5F8]">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-xl mx-auto">
+            <h2 className="text-3xl font-extrabold text-brand-dark sm:text-4xl tracking-tight">
+              {t("لديك استفسارات؟ إليك كافة الإجابات", "Have questions? we've got answers")}
+            </h2>
+            <p className="mt-3 text-xs sm:text-sm text-brand-dark/70">
+              {t(
+                "كل ما تحتاج لمعرفته حول نقل الأقساط، حساب الأوفر، والموافقات البنكية.",
+                "Everything you need to know about equity transfers and financing approval."
+              )}
+            </p>
+          </div>
+
+          <div className="mt-12 space-y-3">
+            {faqs.map((faq, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <div
+                  key={index}
+                  className="overflow-hidden rounded-2xl bg-white border border-brand-border transition-all duration-200"
+                >
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between p-6 text-left font-bold text-sm sm:text-base text-brand-dark hover:text-brand-blue transition-colors gap-4"
+                  >
+                    <span>{faq.q[lang]}</span>
+                    <span className="flex-shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-brand-light text-brand-dark">
+                      {isOpen ? (
+                        <Minus className="h-3.5 w-3.5" />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5" />
+                      )}
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-6 pb-6 pt-1 text-xs sm:text-sm text-brand-dark/70 leading-relaxed border-t border-brand-border/40">
+                      {faq.a[lang]}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          8. BOTTOM CTA BANNER (Template: Dark Rounded Card with Accent CTA)
+         ========================================================================= */}
+      <section className="py-16 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[#2D2D32] via-[#3B3B42] to-[#2D2D32] px-8 py-16 text-white shadow-xl sm:px-16 sm:py-20">
+            <div className="relative z-10 max-w-2xl">
+              <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+                {t("ابدأ رحلتك اليوم مع قسط أوفر!", "Take over your car today!")}
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-gray-300 leading-relaxed">
+                {t(
+                  "انضم لأول منصة ذكية في مصر متخصصة في السيارات الممولة. استرد أموالك أو اختر سيارتك القادمة بأقساط مريحة.",
+                  "Join Egypt's dedicated financed car marketplace. Recover your equity or drive your dream car with comfortable installments."
+                )}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link
+                  href="/cars"
+                  className="inline-flex items-center justify-center rounded-xl bg-brand-orange px-8 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#E5300E] hover:scale-105 active:scale-95"
+                >
+                  <span>{t("تصفح المعروض الآن", "Browse Marketplace")}</span>
+                </Link>
+                <Link
+                  href="/sell"
+                  className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-8 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+                >
+                  <span>{t("اعرض سيارتك للبيع", "List Your Car")}</span>
+                </Link>
               </div>
             </div>
           </div>

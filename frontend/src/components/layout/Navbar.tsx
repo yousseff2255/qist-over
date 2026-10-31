@@ -56,10 +56,10 @@ export function Navbar() {
           {/* CTA: Post Listing */}
           <Link
             href="/sell"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-blue-700 hover:shadow"
+            className="inline-flex items-center gap-2 rounded-full border border-brand-dark bg-brand-dark px-5 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-brand-blue hover:border-brand-blue"
           >
-            <PlusCircle className="h-4 w-4" />
-            <span>{t("اعرض سيارتك", "Post Listing")}</span>
+            <PlusCircle className="h-3.5 w-3.5 text-brand-orange" />
+            <span>{t("اعرض سيارتك", "List a Car")}</span>
           </Link>
         </div>
 
@@ -123,3 +123,4 @@ export function Navbar() {
     </header>
   );
 }
+

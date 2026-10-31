@@ -15,17 +15,31 @@ export const CURRENCY = {
 
 export const NAV_LINKS = [
   {
+    href: "/",
+    label: {
+      ar: "الرئيسية",
+      en: "Home",
+    },
+  },
+  {
     href: "/cars",
     label: {
       ar: "تصفح السيارات",
-      en: "Browse Cars",
+      en: "Vehicles",
+    },
+  },
+  {
+    href: "/#how-it-works",
+    label: {
+      ar: "كيف يعمل",
+      en: "How It Works",
     },
   },
   {
     href: "/sell",
     label: {
       ar: "اعرض سيارتك",
-      en: "List Your Car",
+      en: "List a Car",
     },
   },
   {
