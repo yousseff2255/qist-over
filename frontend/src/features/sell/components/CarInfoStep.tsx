@@ -40,7 +40,66 @@ export function CarInfoStep({ data, onChange }: CarInfoStepProps) {
 
   return (
     <div className="space-y-6">
+      {/* Seller Contact Information */}
       <div className="border-b border-brand-border pb-4">
+        <h3 className="text-lg font-bold text-brand-dark">
+          {t("بيانات البائع ومعلومات التواصل", "Seller Contact Information")}
+        </h3>
+        <p className="text-xs text-brand-dark/60 mt-1">
+          {t(
+            "معلوماتك محفوظة بسرية تامة وتُستخدم فقط لإجراءات التحقق الإداري والتواصل بشأن الفحص.",
+            "Your contact info is strictly confidential and used solely for administrative review and transfer verification."
+          )}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Seller Name */}
+        <div>
+          <label className="block text-xs font-bold text-brand-dark mb-1.5">
+            {t("الاسم بالكامل *", "Full Name *")}
+          </label>
+          <input
+            type="text"
+            required
+            value={data.sellerName || ""}
+            onChange={(e) => onChange({ sellerName: e.target.value })}
+            placeholder={t("مثال: أحمد محمود", "e.g. Ahmed Mahmoud")}
+            className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-xs text-brand-dark shadow-2xs focus:border-brand-blue focus:outline-none"
+          />
+        </div>
+
+        {/* Seller Phone */}
+        <div>
+          <label className="block text-xs font-bold text-brand-dark mb-1.5">
+            {t("رقم الهاتف (واتساب) *", "Phone Number (WhatsApp) *")}
+          </label>
+          <input
+            type="tel"
+            required
+            value={data.sellerPhone || ""}
+            onChange={(e) => onChange({ sellerPhone: e.target.value })}
+            placeholder={t("مثال: 01012345678", "e.g. 01012345678")}
+            className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-xs text-brand-dark shadow-2xs focus:border-brand-blue focus:outline-none"
+          />
+        </div>
+
+        {/* Seller Email */}
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-bold text-brand-dark mb-1.5">
+            {t("البريد الإلكتروني (اختياري)", "Email Address (Optional)")}
+          </label>
+          <input
+            type="email"
+            value={data.sellerEmail || ""}
+            onChange={(e) => onChange({ sellerEmail: e.target.value })}
+            placeholder="name@example.com"
+            className="w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-xs text-brand-dark shadow-2xs focus:border-brand-blue focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div className="border-b border-brand-border pb-4 pt-2">
         <h3 className="text-lg font-bold text-brand-dark">
           {t("المعلومات الأساسية للسيارة", "Basic Vehicle Details")}
         </h3>

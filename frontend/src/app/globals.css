@@ -12,7 +12,7 @@
   --color-status-warning: #D97706;
   --color-status-error: #DC2626;
 
-  --font-sans: var(--font-alexandria), system-ui, -apple-system, sans-serif;
+  --font-sans: "Alexandria", var(--font-alexandria), system-ui, -apple-system, sans-serif;
 }
 
 :root {

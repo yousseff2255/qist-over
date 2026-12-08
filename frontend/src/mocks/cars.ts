@@ -30,7 +30,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "تم سداد 26 قسطاً بانتظام دون أي تأخير، رخصة سارية لسنتين.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: true,
     seller: {
       id: "seller-1",
@@ -72,7 +72,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "موافقة النقل متوفرة بشرط استيفاء المستندات الائتمانية للمشتري.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: true,
     seller: {
       id: "seller-2",
@@ -114,7 +114,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "السيارة شبه زيرو، تم تركيب حماية نانو سيراميك وتظليل حراري.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: true,
     seller: {
       id: "seller-3",
@@ -156,7 +156,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "إمكانية المعاينة طوال أيام الأسبوع بموعد مسبق.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: false,
     seller: {
       id: "seller-4",
@@ -198,7 +198,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "أقساط متبقية قليلة جداً وفرصة استلام سريعة.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: false,
     seller: {
       id: "seller-5",
@@ -240,7 +240,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "عقد تمويل الشركات VIP، يشمل تأمين شامل طوال فترة التمويل.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: true,
     seller: {
       id: "seller-6",
@@ -282,7 +282,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "السيارة بحالة المعرض تماماً بدون أدنى خدش.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: false,
     seller: {
       id: "seller-7",
@@ -324,7 +324,7 @@ export const MOCK_CARS: CarListing[] = [
       isVerified: true,
       notes: "صيانة مجانية متبقية لـ 20,000 كم، فحص معتمد في التوكيل.",
     },
-    status: "verified",
+    status: "approved",
     isFeatured: true,
     seller: {
       id: "seller-8",

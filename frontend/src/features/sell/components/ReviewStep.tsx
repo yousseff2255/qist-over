@@ -95,6 +95,32 @@ export function ReviewStep({ data, onChange }: ReviewStepProps) {
           </div>
         </div>
 
+        {/* Seller Info Strip */}
+        {data.sellerName && (
+          <div className="flex flex-wrap items-center justify-between text-xs bg-brand-light/70 rounded-2xl p-4 border border-brand-border/60 gap-3">
+            <div>
+              <span className="text-brand-dark/50 block text-[11px]">
+                {t("اسم البائع المعلن:", "Seller Name:")}
+              </span>
+              <span className="font-bold text-brand-dark">{data.sellerName}</span>
+            </div>
+            <div>
+              <span className="text-brand-dark/50 block text-[11px]">
+                {t("رقم التواصل (للمراجعة فقط):", "Contact Phone (Admin review only):")}
+              </span>
+              <span className="font-bold text-brand-dark" dir="ltr">{data.sellerPhone || "-"}</span>
+            </div>
+            {data.sellerEmail && (
+              <div>
+                <span className="text-brand-dark/50 block text-[11px]">
+                  {t("البريد الإلكتروني:", "Email:")}
+                </span>
+                <span className="font-bold text-brand-dark">{data.sellerEmail}</span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Specifications List */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-brand-light/40 rounded-2xl p-4 border border-brand-border/60">
           <div>

@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/utils";
-import { X, Send, CheckCircle2, ShieldCheck } from "lucide-react";
+import { X, Send, CheckCircle2, ShieldCheck, AlertCircle } from "lucide-react";
+import { submitInquiry } from "../services/inquiryService";
 
 interface InquiryModalProps {
   isOpen: boolean;
@@ -31,19 +32,38 @@ export function InquiryModal({
   const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !phone || !agreed) return;
+    if (!name || !phone || !agreed || submitting) return;
 
     setSubmitting(true);
-    // Simulate submission delay
-    setTimeout(() => {
-      setSubmitting(false);
+    setErrorMsg(null);
+
+    try {
+      await submitInquiry({
+        listingId: carId,
+        buyerName: name,
+        buyerPhone: phone,
+        buyerEmail: email || undefined,
+        message: message || undefined,
+      });
       setSubmitted(true);
-    }, 600);
+    } catch (err: any) {
+      console.error("Failed to submit inquiry:", err);
+      setErrorMsg(
+        err.message ||
+          t(
+            "حدث خطأ أثناء إرسال الاستفسار. يرجى المحاولة مرة أخرى.",
+            "Failed to submit inquiry. Please try again."
+          )
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleResetAndClose = () => {
@@ -53,6 +73,7 @@ export function InquiryModal({
     setMessage("");
     setAgreed(false);
     setSubmitted(false);
+    setErrorMsg(null);
     onClose();
   };
 
@@ -204,6 +225,14 @@ export function InquiryModal({
                 </span>
               </label>
             </div>
+
+            {/* Error Message */}
+            {errorMsg && (
+              <div className="flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
             {/* Submit CTA */}
             <button

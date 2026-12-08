@@ -2,15 +2,10 @@ import { notFound } from "next/navigation";
 import { getCars, getCarById } from "@/features/cars/services/carService";
 import { CarDetailView } from "@/features/cars/components/CarDetailView";
 
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-export async function generateStaticParams() {
-  const cars = await getCars();
-  return cars.map((c) => ({
-    id: c.id,
-  }));
 }
 
 export default async function CarDetailPage({ params }: PageProps) {

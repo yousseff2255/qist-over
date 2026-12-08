@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { CarListing } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
+import { getListingWhatsAppContact } from "../services/carService";
 import { CarImageGallery } from "./CarImageGallery";
 import { CarSpecsTable } from "./CarSpecsTable";
 import { FinancingCard } from "@/features/financing/components/FinancingCard";
@@ -32,6 +33,33 @@ export function CarDetailView({ car, relatedCars }: CarDetailViewProps) {
 
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [whatsappState, setWhatsappState] = useState<{
+    loading: boolean;
+    available: boolean;
+    url: string | null;
+    errorMessage?: string | null;
+  }>({
+    loading: true,
+    available: false,
+    url: null,
+  });
+
+  useEffect(() => {
+    let active = true;
+    setWhatsappState((prev) => ({ ...prev, loading: true }));
+    getListingWhatsAppContact(car.id, lang).then((res) => {
+      if (!active) return;
+      setWhatsappState({
+        loading: false,
+        available: Boolean(res.available && res.whatsapp_url),
+        url: res.whatsapp_url || null,
+        errorMessage: res.message || null,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [car.id, lang]);
 
   const handleShare = () => {
     if (navigator.share) {
@@ -131,9 +159,10 @@ export function CarDetailView({ car, relatedCars }: CarDetailViewProps) {
           <aside className="lg:col-span-5 xl:col-span-4 sticky top-28">
             <FinancingCard
               financing={car.financing}
+              listingStatus={car.status}
               sellerName={car.seller.name}
-              sellerPhone={car.seller.phone}
               onOpenInquiry={() => setInquiryOpen(true)}
+              whatsapp={whatsappState}
             />
           </aside>
         </div>

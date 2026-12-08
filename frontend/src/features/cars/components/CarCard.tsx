@@ -2,11 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { CarListing } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency, formatNumber } from "@/lib/utils";
-import { ShieldCheck, Calendar, Gauge, ArrowUpRight } from "lucide-react";
+import { getListingStatusMeta } from "@/lib/status";
+import { Calendar, Gauge, ArrowUpRight, ImageOff } from "lucide-react";
 
 interface CarCardProps {
   car: CarListing;
@@ -14,29 +14,35 @@ interface CarCardProps {
 
 export function CarCard({ car }: CarCardProps) {
   const { lang, t } = useLanguage();
+  const statusMeta = getListingStatusMeta(car.status);
+  const primaryImage = car.images && car.images.length > 0 ? car.images[0] : null;
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl bg-white border border-brand-border transition-all duration-300 hover:border-brand-dark/20 hover:shadow-lg">
       {/* Image container */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-light">
-        <img
-          src={car.images[0]}
-          alt={car.title[lang]}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+        {primaryImage ? (
+          <img
+            src={primaryImage}
+            alt={car.title[lang]}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center text-brand-dark/35">
+            <ImageOff className="h-8 w-8 mb-1" />
+            <span className="text-[11px] font-medium">
+              {t("لا توجد صورة", "No image")}
+            </span>
+          </div>
+        )}
 
         {/* Badges overlay */}
         <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
-          {car.financing.isVerified ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-status-success backdrop-blur-sm shadow-xs">
-              <ShieldCheck className="h-3 w-3" />
-              <span>{t("تمويل موثق", "Verified Loan")}</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-brand-dark/70 backdrop-blur-sm shadow-xs">
-              <span>{t("بيانات معلنة", "Self-Reported")}</span>
-            </span>
-          )}
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm shadow-xs ${statusMeta.badgeClass}`}
+          >
+            <span>{statusMeta.label[lang]}</span>
+          </span>
 
           <span className="rounded-full bg-brand-dark/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
             {car.year}
@@ -53,7 +59,10 @@ export function CarCard({ car }: CarCardProps) {
               {car.title[lang]}
             </h3>
             <p className="text-xs text-brand-dark/60 mt-0.5">
-              {car.city[lang]} • {car.transmission === "automatic" ? t("أوتوماتيك", "Automatic") : t("مانيوال", "Manual")}
+              {car.city[lang]} •{" "}
+              {car.transmission === "automatic"
+                ? t("أوتوماتيك", "Automatic")
+                : t("مانيوال", "Manual")}
             </p>
           </div>
 
@@ -95,13 +104,17 @@ export function CarCard({ car }: CarCardProps) {
           <div className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-brand-blue" />
             <span>
-              {t("متبقي:", "Remaining:")} {formatNumber(car.financing.remainingInstallments, lang)} {t("قسطاً", "mo")}
+              {t("متبقي:", "Remaining:")}{" "}
+              {formatNumber(car.financing.remainingInstallments, lang)}{" "}
+              {t("قسطاً", "mo")}
             </span>
           </div>
 
           <div className="flex items-center gap-1">
             <Gauge className="h-3.5 w-3.5 text-brand-dark/50" />
-            <span>{formatNumber(car.mileageKm, lang)} {t("كم", "km")}</span>
+            <span>
+              {formatNumber(car.mileageKm, lang)} {t("كم", "km")}
+            </span>
           </div>
         </div>
       </div>

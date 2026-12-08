@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { MOCK_CARS } from "@/mocks/cars";
+import { getFeaturedCars } from "@/features/cars/services/carService";
 import { CarCard } from "@/features/cars/components/CarCard";
 import {
-  Car,
   ShieldCheck,
-  CreditCard,
   ArrowRight,
   ArrowLeft,
   ChevronLeft,
@@ -16,13 +14,11 @@ import {
   Plus,
   Minus,
   Star,
-  CheckCircle2,
-  FileCheck2,
   Search,
   HandCoins,
   Building2,
-  Sparkles,
 } from "lucide-react";
+import { Logo } from "@/components/shared/Logo";
 
 export default function HomePage() {
   const { lang, t, dir } = useLanguage();
@@ -30,11 +26,25 @@ export default function HomePage() {
 
   // Fleet carousel index state
   const [fleetIndex, setFleetIndex] = useState(0);
-  const featuredCars = MOCK_CARS;
+  const [featuredCars, setFeaturedCars] = useState<Awaited<ReturnType<typeof getFeaturedCars>>>([]);
+  const [featuredCarsLoading, setFeaturedCarsLoading] = useState(true);
+  const [featuredCarsError, setFeaturedCarsError] = useState<string | null>(null);
 
-  // Testimonial index state
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
+  useEffect(() => {
+    async function loadFeaturedCars() {
+      try {
+        const cars = await getFeaturedCars();
+        setFeaturedCars(cars);
+      } catch (err: any) {
+        setFeaturedCarsError(err.message || "Failed to load featured cars");
+      } finally {
+        setFeaturedCarsLoading(false);
+      }
+    }
+    loadFeaturedCars();
+  }, []);
 
+  // Testimonial content and active slide
   const testimonials = [
     {
       quote: {
@@ -69,6 +79,7 @@ export default function HomePage() {
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
     },
   ];
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   // FAQ Accordion state
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -149,14 +160,19 @@ export default function HomePage() {
       {/* =========================================================================
           1. HERO SECTION (Template: Dark aesthetic with bold title & accent CTA)
          ========================================================================= */}
-      <section className="relative overflow-hidden bg-[#2D2D32] py-24 text-white lg:py-36">
-        {/* Subtle background glow & texture */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
-        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-brand-blue/10 blur-[120px]" />
+      <section className="relative overflow-hidden bg-[#1E1E24] py-24 text-white lg:py-36">
+        {/* Automotive Background Image + Dark Readability Overlay */}
+        <img
+          src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80"
+          alt={t("سيارة حديثة — قسط أوفر", "Modern vehicle — Qest Awfar")}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/85" />
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-brand-blue/15 blur-[120px]" />
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           {/* Main Headline */}
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl leading-[1.15]">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl leading-relaxed">
             {t("قُد طريقك — استلم سيارتك بالأقساط بكل سهولة!", "Drive your way - Take over with ease!")}
           </h1>
 
@@ -203,26 +219,57 @@ export default function HomePage() {
             <div className="flex items-center gap-3">
               <button
                 onClick={handlePrevFleet}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-dark transition-all hover:bg-brand-light hover:border-brand-dark/30 active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-dark transition-all hover:bg-brand-light hover:border-brand-dark/30 active:scale-95 cursor-pointer"
                 aria-label="Previous cars"
               >
-                <ChevronLeft className="h-5 w-5" />
+                {dir === "rtl" ? (
+                  <ChevronRight className="h-5 w-5" />
+                ) : (
+                  <ChevronLeft className="h-5 w-5" />
+                )}
               </button>
               <button
                 onClick={handleNextFleet}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-dark transition-all hover:bg-brand-light hover:border-brand-dark/30 active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-dark transition-all hover:bg-brand-light hover:border-brand-dark/30 active:scale-95 cursor-pointer"
                 aria-label="Next cars"
               >
-                <ChevronRight className="h-5 w-5" />
+                {dir === "rtl" ? (
+                  <ChevronLeft className="h-5 w-5" />
+                ) : (
+                  <ChevronRight className="h-5 w-5" />
+                )}
               </button>
             </div>
           </div>
 
           {/* Car Fleet Cards Grid */}
-          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredCars.slice(0, 3).map((car) => (
-              <CarCard key={car.id} car={car} />
-            ))}
+          <div className="mt-12">
+            {featuredCarsLoading ? (
+              <div className="flex min-h-[240px] items-center justify-center">
+                <p className="text-brand-dark/60">{t("جاري تحميل القوائم...", "Loading listings...")}</p>
+              </div>
+            ) : featuredCarsError ? (
+              <div className="flex min-h-[240px] items-center justify-center">
+                <p className="text-red-500">
+                  {t("حدث خطأ: ", "Error: ")}{featuredCarsError}
+                </p>
+              </div>
+            ) : featuredCars.length > 0 ? (
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {(featuredCars.length > 3
+                  ? Array.from({ length: 3 }, (_, index) => featuredCars[(fleetIndex + index) % featuredCars.length])
+                  : featuredCars
+                ).map((car) => (
+                  <CarCard key={car.id} car={car} />
+                ))}
+              </div>
+            ) : (
+              <div className="py-16 text-center">
+                <p className="text-brand-dark/60">
+                  {t("لا توجد قوائم مميزة في الوقت الحالي", "No featured listings available right now")}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Template Feature Promotional Cards (Two wide dark rounded cards) */}
@@ -286,18 +333,57 @@ export default function HomePage() {
       <section className="py-20 lg:py-28 bg-[#FBFBFC] border-y border-brand-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-16">
-            {/* Visual Accent Container (Left Box in Template) */}
+            {/* Visual Accent Container (Trust & Verification Card) */}
             <div className="w-full lg:w-1/3">
-              <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-3xl bg-[#E8E8EE] p-6 flex flex-col justify-between shadow-inner">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-dark/50">
+              <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-3xl bg-[#1D2433] text-white p-7 flex flex-col justify-between shadow-xl border border-white/10">
+                {/* Subtle automotive background + gradient overlay */}
+                <img
+                  src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80"
+                  alt={t("نقل تمويل آمن", "Verified Financing Transfer")}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0F172A]/90 via-[#1E293B]/80 to-brand-blue/40" />
+
+                {/* Top Badge */}
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white border border-white/15">
                     {t("معتمد وموثق", "Verified Platform")}
                   </span>
-                  <ShieldCheck className="h-6 w-6 text-brand-blue" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue/90 text-white shadow-md">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <span className="text-3xl font-extrabold text-brand-dark">100%</span>
-                  <p className="text-xs text-brand-dark/70 font-medium leading-relaxed">
+
+                {/* Center Visual Graphic */}
+                <div className="relative z-10 my-auto py-4">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-white/80 font-medium">
+                        {t("عقود بنكية رسمية", "Official Bank Contracts")}
+                      </span>
+                      <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                        {t("مؤمن", "Secured")}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+                      <div className="h-full w-full rounded-full bg-gradient-to-r from-brand-blue to-brand-orange" />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-white/70">
+                      <span>{t("مراجعة الأقساط والأوفر", "Equity & Terms Audit")}</span>
+                      <span className="font-bold text-white">✓</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom 100% Stat Block */}
+                <div className="relative z-10 space-y-1.5 pt-2 border-t border-white/15">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-extrabold tracking-tight text-white">100%</span>
+                    <span className="text-xs font-bold text-brand-orange">
+                      {t("إجراءات رسمية", "Official Process")}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/80 font-medium leading-relaxed">
                     {t(
                       "جميع المعاملات تتم بتوقيع رسمي في مقرات جهات التمويل والبنوك المعتمدة.",
                       "All transfers executed officially at accredited bank and lender branches."
@@ -376,7 +462,7 @@ export default function HomePage() {
       <section id="how-it-works" className="py-20 lg:py-28 bg-white scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-3xl font-extrabold text-brand-dark sm:text-4xl lg:text-5xl tracking-tight">
+            <h2 className="text-3xl font-extrabold text-brand-dark sm:text-4xl lg:text-5xl tracking-tight leading-relaxed">
               {t("انطلق بسيارتك في 3 خطوات بسيطة", "Hit the road in 3 simple steps")}
             </h2>
             <p className="mt-4 text-sm text-brand-dark/70 leading-relaxed">
@@ -524,19 +610,27 @@ export default function HomePage() {
                     (prev) => (prev - 1 + testimonials.length) % testimonials.length
                   )
                 }
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-brand-dark hover:bg-brand-light transition"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-brand-dark hover:bg-brand-light transition cursor-pointer"
                 aria-label="Previous review"
               >
-                <ChevronLeft className="h-4 w-4" />
+                {dir === "rtl" ? (
+                  <ChevronRight className="h-4 w-4" />
+                ) : (
+                  <ChevronLeft className="h-4 w-4" />
+                )}
               </button>
               <button
                 onClick={() =>
                   setTestimonialIndex((prev) => (prev + 1) % testimonials.length)
                 }
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-brand-dark hover:bg-brand-light transition"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-brand-dark hover:bg-brand-light transition cursor-pointer"
                 aria-label="Next review"
               >
-                <ChevronRight className="h-4 w-4" />
+                {dir === "rtl" ? (
+                  <ChevronLeft className="h-4 w-4" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" />
+                )}
               </button>
             </div>
           </div>
@@ -594,36 +688,53 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* =========================================================================
-          8. BOTTOM CTA BANNER (Template: Dark Rounded Card with Accent CTA)
-         ========================================================================= */}
-      <section className="py-16 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[#2D2D32] via-[#3B3B42] to-[#2D2D32] px-8 py-16 text-white shadow-xl sm:px-16 sm:py-20">
-            <div className="relative z-10 max-w-2xl">
-              <h2 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl tracking-tight leading-tight">
-                {t("ابدأ رحلتك اليوم مع قسط أوفر!", "Take over your car today!")}
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-gray-300 leading-relaxed">
-                {t(
-                  "انضم لأول منصة ذكية في مصر متخصصة في السيارات الممولة. استرد أموالك أو اختر سيارتك القادمة بأقساط مريحة.",
-                  "Join Egypt's dedicated financed car marketplace. Recover your equity or drive your dream car with comfortable installments."
-                )}
+      {/* 1. LANDING/HERO SECTION WITH BACKGROUND IMAGE */}
+      <section className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1600&q=80"
+            alt="Financed car marketplace background"
+            className="w-full h-full object-cover opacity-90"
+          />
+        </div>
+        {/* Overlay to maintain readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-dark/60 via-brand-blue/40 to-brand-dark/80"></div>
+        
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid items-center grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+              {t("ابدأ رحلتك اليوم مع قسط أوفر!", "Take over your car today!")}
+            </h2>
+            <p className="text-base sm:text-lg text-white/85 leading-relaxed mb-6 max-w-2xl">
+              {t(
+                "انضم لأول منصة ذكية في مصر متخصصة في السيارات الممولة. استرد أموالك أو اختر سيارتك القادمة بأقساط مريحة.",
+                "Join Egypt's dedicated financed car marketplace. Recover your equity or drive your dream car with comfortable installments."
+              )}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/cars"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-orange px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-lg hover:bg-[#E5300E] transition"
+              >
+                <span>{t("تصفح السيارات المتاحة", "Browse Cars")}</span>
+                <ArrowIcon className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/sell"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/25 transition"
+              >
+                <span>{t("اعرض سيارتك", "List Your Car")}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Brand showcase cleanly aligned without overlapping */}
+          <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-center gap-3">
+            <div className="rounded-2xl bg-black/35 backdrop-blur-md border border-white/15 px-6 py-5 flex flex-col items-start lg:items-end gap-2">
+              <Logo variant="light" size="lg" />
+              <p className="text-white/75 text-xs font-medium">
+                {t("منصة السيارات الممولة في مصر", "Egypt's Financed Car Marketplace")}
               </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/cars"
-                  className="inline-flex items-center justify-center rounded-xl bg-brand-orange px-8 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#E5300E] hover:scale-105 active:scale-95"
-                >
-                  <span>{t("تصفح المعروض الآن", "Browse Marketplace")}</span>
-                </Link>
-                <Link
-                  href="/sell"
-                  className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-8 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
-                >
-                  <span>{t("اعرض سيارتك للبيع", "List Your Car")}</span>
-                </Link>
-              </div>
             </div>
           </div>
         </div>

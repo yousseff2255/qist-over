@@ -1,4 +1,16 @@
-export type ListingStatus = "draft" | "pending" | "verified" | "rejected" | "sold";
+export type ListingStatus =
+  | "draft"
+  | "pending_payment"
+  | "pending_review"
+  | "approved"
+  | "rejected"
+  | "sold";
+
+export type PaymentStatus =
+  | "unpaid"
+  | "pending_verification"
+  | "paid"
+  | "rejected";
 
 export type VerificationStatus = "verified" | "pending" | "illustrative";
 
@@ -32,6 +44,10 @@ export interface CarListing {
   images: string[];
   financing: CarFinancing;
   status: ListingStatus;
+  paymentStatus?: PaymentStatus;
+  paymentRejectionReason?: string | null;
+  paymentTransactionReference?: string | null;
+  paymentAmount?: number | null;
   isFeatured?: boolean;
   seller: {
     id: string;
@@ -39,6 +55,8 @@ export interface CarListing {
     phone?: string;
   };
   createdAt: string;
+  statusUpdatedAt?: string;
+  verificationNote?: string | null;
   description?: {
     ar: string;
     en: string;

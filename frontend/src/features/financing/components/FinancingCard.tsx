@@ -1,38 +1,63 @@
 "use client";
 
-import React from "react";
-import { CarFinancing } from "@/types";
+import React, { useState } from "react";
+import { CarFinancing, ListingStatus } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency, formatNumber } from "@/lib/utils";
+import { getListingStatusMeta } from "@/lib/status";
 import {
   ShieldCheck,
-  Building2,
   Calendar,
   CreditCard,
   MessageSquare,
-  Phone,
+  MessageCircle,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
+
+interface WhatsAppButtonState {
+  loading: boolean;
+  available: boolean;
+  url: string | null;
+  errorMessage?: string | null;
+}
 
 interface FinancingCardProps {
   financing: CarFinancing;
+  listingStatus?: ListingStatus;
   sellerName: string;
-  sellerPhone?: string;
   onOpenInquiry: () => void;
+  whatsapp?: WhatsAppButtonState;
 }
 
 export function FinancingCard({
   financing,
+  listingStatus,
   sellerName,
-  sellerPhone,
   onOpenInquiry,
+  whatsapp,
 }: FinancingCardProps) {
   const { lang, t } = useLanguage();
+  const [waAlert, setWaAlert] = useState<string | null>(null);
+
+  const statusMeta = getListingStatusMeta(
+    listingStatus || (financing.isVerified ? "approved" : "pending_review")
+  );
+
+  const handleUnavailableWhatsApp = () => {
+    setWaAlert(
+      whatsapp?.errorMessage ||
+        t(
+          "رقم هاتف البائع غير متاح أو غير صالح للتواصل عبر واتساب حالياً.",
+          "Seller phone number is missing or invalid for WhatsApp contact."
+        )
+    );
+  };
 
   return (
     <div className="rounded-3xl border border-brand-border bg-white p-6 sm:p-8 shadow-md">
-      {/* Verification status header */}
-      <div className="flex items-center justify-between pb-5 border-b border-brand-border">
+      {/* Verification & Listing Status header */}
+      <div className="flex items-center justify-between pb-5 border-b border-brand-border gap-2">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-brand-dark/50">
             {t("تفاصيل التمويل والأقساط", "Financing & Equity Details")}
@@ -42,16 +67,19 @@ export function FinancingCard({
           </h3>
         </div>
 
-        {financing.isVerified ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-bold text-status-success">
-            <ShieldCheck className="h-4 w-4" />
-            <span>{t("تمويل موثق", "Verified Loan")}</span>
+        <div className="flex flex-col items-end gap-1.5">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${statusMeta.badgeClass}`}
+          >
+            <span>{statusMeta.label[lang]}</span>
           </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light border border-brand-border px-3 py-1 text-xs font-semibold text-brand-dark/60">
-            <span>{t("قيد التحقق", "Self-Reported")}</span>
-          </span>
-        )}
+          {financing.isVerified && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-status-success">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{t("تمويل موثق", "Verified Loan")}</span>
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Main Financial Metrics */}
@@ -134,22 +162,50 @@ export function FinancingCard({
       <div className="mt-6 flex flex-col gap-3">
         <button
           onClick={onOpenInquiry}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-blue py-3.5 text-sm font-bold text-white shadow-md shadow-brand-blue/20 transition-all hover:bg-blue-700 active:scale-98"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-blue py-3.5 text-sm font-bold text-white shadow-md shadow-brand-blue/20 transition-all hover:bg-blue-700 active:scale-98 cursor-pointer"
         >
           <MessageSquare className="h-4 w-4" />
           <span>{t("طلب التنازل والتواصل مع البائع", "Inquire About Transfer")}</span>
         </button>
 
-        {sellerPhone && (
-          <a
-            href={`tel:${sellerPhone}`}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-dark/20 bg-white py-3 text-xs font-bold text-brand-dark transition-all hover:bg-brand-light"
+        {/* Functional WhatsApp Seller Contact Button */}
+        {whatsapp?.loading ? (
+          <button
+            type="button"
+            disabled
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366]/70 py-3 text-xs font-bold text-white cursor-wait"
           >
-            <Phone className="h-3.5 w-3.5 text-brand-dark" />
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>{t("جارٍ تجهيز رابط واتساب...", "Preparing WhatsApp link...")}</span>
+          </button>
+        ) : whatsapp?.available && whatsapp?.url ? (
+          <a
+            href={whatsapp.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] py-3 text-xs font-bold text-white shadow-sm transition-all active:scale-98"
+          >
+            <MessageCircle className="h-4 w-4" />
             <span>
-              {t("اتصال مباشر بالبائع:", "Call Seller:")} {sellerName}
+              {t("تواصل مع البائع عبر واتساب:", "Contact Seller on WhatsApp:")} {sellerName}
             </span>
           </a>
+        ) : (
+          <button
+            type="button"
+            onClick={handleUnavailableWhatsApp}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-border bg-brand-light/70 py-3 text-xs font-bold text-brand-dark/70 hover:bg-brand-light transition-all cursor-pointer"
+          >
+            <MessageCircle className="h-4 w-4 text-brand-dark/50" />
+            <span>{t("تواصل عبر واتساب", "Contact via WhatsApp")}</span>
+          </button>
+        )}
+
+        {waAlert && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+            <span>{waAlert}</span>
+          </div>
         )}
       </div>
 

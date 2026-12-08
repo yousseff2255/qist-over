@@ -1,10 +1,15 @@
 import { z } from "zod";
 
 export const sellFormSchema = z.object({
+  // Seller Information (Guest Submission)
+  sellerName: z.string().min(1, "يرجى كتابة اسم البائع"),
+  sellerPhone: z.string().min(7, "يرجى كتابة رقم هاتف صحيح"),
+  sellerEmail: z.string().email("يرجى كتابة بريد إلكتروني صحيح").optional().or(z.literal("")),
+
   // Step 1: Vehicle Information
   brand: z.string().min(1, "يرجى اختيار الماركة"),
   model: z.string().min(1, "يرجى كتابة الموديل"),
-  year: z.number().min(2010, "سنة الصنع يجب أن تكون 2010 فما فوق").max(2027),
+  year: z.number().min(2000, "سنة الصنع يجب أن تكون 2000 فما فوق").max(2030),
   mileageKm: z.number().min(0, "الكيلومترات غير صحيحة"),
   transmission: z.enum(["automatic", "manual"]),
   fuelType: z.enum(["petrol", "diesel", "hybrid", "electric"]),
@@ -17,6 +22,7 @@ export const sellFormSchema = z.object({
   monthlyInstallment: z.number().min(500, "يرجى كتابة القسط الشهري بالجنيه"),
   remainingInstallments: z.number().min(1, "عدد الأقساط يجب أن يكون شهر واحد على الأقل").max(120),
   sellerCompensation: z.number().min(0, "يرجى كتابة مبلغ الأوفر المطلوب"),
+  totalRemainingAmount: z.number().optional(),
   financingNotes: z.string().optional(),
 
   // Step 3: Photos
@@ -28,4 +34,6 @@ export const sellFormSchema = z.object({
   }),
 });
 
-export type SellFormData = z.infer<typeof sellFormSchema>;
+export type SellFormData = z.infer<typeof sellFormSchema> & {
+  photoFiles?: File[];
+};
