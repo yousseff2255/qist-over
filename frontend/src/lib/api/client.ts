@@ -2,13 +2,18 @@
  * Qest Awfar Centralized API Client
  *
  * Provides a standardized HTTP client for interacting with the FastAPI backend.
- * Uses NEXT_PUBLIC_API_URL or defaults to http://localhost:8000/api/v1.
+ * Uses NEXT_PUBLIC_API_URL as the single source of truth; falls back to
+ * http://localhost:8000/api/v1 in local development only.
  * Never exposes server secret keys.
  */
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-  "http://localhost:8000/api/v1";
+const ENV_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+
+export const API_BASE_URL =
+  ENV_API_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:8000/api/v1" : "");
+
+const BASE_URL = API_BASE_URL;
 
 export interface ApiError {
   status: number;
@@ -63,13 +68,19 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 async function safeFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (!BASE_URL) {
+    throw new ApiException(
+      0,
+      "عنوان خادم الـ API غير مضبوط (NEXT_PUBLIC_API_URL). يرجى ضبط متغير البيئة في إعدادات النشر."
+    );
+  }
   try {
     return await fetch(url, init);
   } catch (err: any) {
     if (err.name === "TypeError" || (err.message && err.message.toLowerCase().includes("fetch"))) {
       throw new ApiException(
         0,
-        "تعذر الاتصال بخادم قسط أوفر (http://localhost:8000). يرجى التأكد من تشغيل خادم FastAPI على جهازك.",
+        `تعذر الاتصال بخادم قسط أوفر (${BASE_URL}). يرجى التأكد من توفر الخادم.`,
         err
       );
     }

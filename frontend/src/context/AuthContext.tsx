@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { User, Session, AuthError } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { apiClient } from "@/lib/api/client";
+import { apiClient, API_BASE_URL } from "@/lib/api/client";
 
 export interface AuthContextValue {
   user: User | null;
@@ -75,13 +75,10 @@ export function translateAuthError(err: AuthError | Error | null): string {
 }
 
 async function fetchAuthoritativeRole(accessToken: string): Promise<string | null> {
-  if (!accessToken) return null;
-  const apiBase =
-    process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-    "http://localhost:8000/api/v1";
+  if (!accessToken || !API_BASE_URL) return null;
 
   try {
-    const res = await fetch(`${apiBase}/auth/me`, {
+    const res = await fetch(`${API_BASE_URL}/auth/me`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${accessToken}`,
