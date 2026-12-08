@@ -37,9 +37,33 @@ class Settings:
 
     @property
     def cors_origins(self) -> list:
-        raw = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
-        origins = [o.strip() for o in raw.split(",") if o.strip()]
-        for default_origin in ["http://localhost:3000", "http://127.0.0.1:3000"]:
+        import json
+
+        default_origins = [
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "https://qist-over.vercel.app",
+        ]
+        raw = os.getenv("CORS_ORIGINS", ",".join(default_origins)).strip()
+
+        parsed_items: list[str] = []
+        if raw.startswith("[") and raw.endswith("]"):
+            try:
+                loaded = json.loads(raw)
+                if isinstance(loaded, list):
+                    parsed_items = [str(item) for item in loaded]
+            except (ValueError, TypeError):
+                parsed_items = [raw]
+        else:
+            parsed_items = raw.replace(";", ",").split(",")
+
+        origins: list[str] = []
+        for item in parsed_items:
+            cleaned = item.strip().strip('"').strip("'").rstrip("/")
+            if cleaned and cleaned != "*" and cleaned not in origins:
+                origins.append(cleaned)
+
+        for default_origin in default_origins:
             if default_origin not in origins:
                 origins.append(default_origin)
         return origins
